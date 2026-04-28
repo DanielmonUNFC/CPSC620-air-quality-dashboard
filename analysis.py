@@ -79,6 +79,7 @@ def clean_data(df):
             # Replace comma with dot for decimal separator
             df_clean[col] = df_clean[col].astype(str).str.replace(',', '.')
             df_clean[col] = pd.to_numeric(df_clean[col], errors='coerce')
+            df_clean[col] = df_clean[col].replace(-200, np.nan)
     
     return df_clean
 
