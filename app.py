@@ -45,6 +45,35 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+
+# add color function
+
+# def get_status_color(value):
+#     try:
+#         value = float(str(value).split()[0])  # extract number from "2.5 mg/m³"
+        
+#         if value < 2:
+#             return "Good", "#28a745"   # green
+#         elif value < 5:
+#             return "Moderate", "#ffc107"  # yellow
+#         else:
+#             return "Poor", "#dc3545"  # red
+#     except:
+#         return "Unknown", "#6c757d"
+
+def get_status_color(value):
+    try:
+        value = float(str(value).split()[0])
+
+        if value < 2:
+            return "Good", "#28a745"
+        elif value < 5:
+            return "Moderate", "#ffc107"
+        else:
+            return "Poor", "#dc3545"
+    except:
+        return "Unknown", "#6c757d"
+
 def main():
     """Main application function."""
     
@@ -83,24 +112,78 @@ def main():
     metrics = calculate_air_quality_metrics(df)
     display_metrics = create_summary_metrics_display(metrics)
     
-    if display_metrics:
-        # Display metrics in cards
-        cols = st.columns(len(display_metrics))
+    # if display_metrics:
+    #     # Display metrics in cards
+    #     cols = st.columns(len(display_metrics))
         
+    #     # for i, (metric_name, metric_values) in enumerate(display_metrics.items()):
+    #     #     with cols[i]:
+    #     #         st.markdown(f'<div class="metric-card">', unsafe_allow_html=True)
+    #     #         st.markdown(f'<div style="padding:15px; border-radius:10px; background-color:#f0f2f6;">', unsafe_allow_html=True)
+    #     #         st.subheader(metric_name)
+    #     #         for key, value in metric_values.items():
+    #     #             st.metric(key, value)
+    #     #         st.markdown('</div>', unsafe_allow_html=True)
+
+    #     for i, (metric_name, metric_values) in enumerate(display_metrics.items()):
+    #         with cols[i]:
+    #             st.markdown('<div style="padding:15px; border-radius:10px; background-color:#f0f2f6;">', unsafe_allow_html=True)
+    #             st.subheader(metric_name)
+
+    #         for key, value in metric_values.items():
+    #             status, color = get_status_color(value)
+
+    #             st.metric(key, value)
+
+    #             st.markdown(
+    #                 f"<span style='color:{color}; font-weight:bold'>{status}</span>",
+    #                 unsafe_allow_html=True
+    #             )
+
+    #         st.markdown('</div>', unsafe_allow_html=True)
+
+    if display_metrics:
+        cols = st.columns(len(display_metrics))
+
         for i, (metric_name, metric_values) in enumerate(display_metrics.items()):
             with cols[i]:
-                st.markdown(f'<div class="metric-card">', unsafe_allow_html=True)
-                st.subheader(metric_name)
+                st.markdown(
+                    """
+                    <div style="
+                        background-color:#f0f2f6;
+                        padding:20px;
+                        border-radius:12px;
+                        min-height:260px;
+                        border-left:5px solid #2E8B57;
+                    ">
+                    """,
+                    unsafe_allow_html=True
+                )
+
+                st.markdown(f"### {metric_name}")
+
                 for key, value in metric_values.items():
-                    st.metric(key, value)
-                st.markdown('</div>', unsafe_allow_html=True)
-    
-    # Data preview table
-    st.markdown('<h2 class="section-header">Data Preview</h2>', unsafe_allow_html=True)
-    st.dataframe(df.head(10), use_container_width=True)
-    
-    # Visualizations
-    st.markdown('<h2 class="section-header">Data Visualizations</h2>', unsafe_allow_html=True)
+                    status, color = get_status_color(value)
+
+                    st.markdown(
+                        f"""
+                        <div style="margin-bottom:15px;">
+                            <p style="margin:0; font-size:14px; color:#555;">{key}</p>
+                            <h3 style="margin:0;">{value}</h3>
+                            <p style="margin:0; color:{color}; font-weight:bold;">{status}</p>
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
+
+                st.markdown("</div>", unsafe_allow_html=True)
+            
+        # Data preview table
+        st.markdown('<h2 class="section-header">Data Preview</h2>', unsafe_allow_html=True)
+        st.dataframe(df.head(10), use_container_width=True)
+        
+        # Visualizations
+        st.markdown('<h2 class="section-header">Data Visualizations</h2>', unsafe_allow_html=True)
     
     # Base charts as required
     col1, col2 = st.columns(2)
