@@ -76,6 +76,97 @@ def main():
         st.error("Could not load the air quality dataset. Please check if 'data/AirQualityUCI.csv' exists.")
         return
     
+        # Sidebar filters
+    st.sidebar.header("Dashboard Filters")
+
+    # Date filter
+    min_date = df["Date"].min().date()
+    max_date = df["Date"].max().date()
+
+    selected_date_range = st.sidebar.date_input(
+        "Select date range",
+        value=(min_date, max_date),
+        min_value=min_date,
+        max_value=max_date
+    )
+
+    # Temperature filter
+    min_temp = float(df["T"].min())
+    max_temp = float(df["T"].max())
+
+    selected_temp_range = st.sidebar.slider(
+        "Select temperature range (°C)",
+        min_value=min_temp,
+        max_value=max_temp,
+        value=(min_temp, max_temp)
+    )
+
+    # Relative humidity filter
+    min_rh = float(df["RH"].min())
+    max_rh = float(df["RH"].max())
+
+    selected_rh_range = st.sidebar.slider(
+        "Select relative humidity range (%)",
+        min_value=min_rh,
+        max_value=max_rh,
+        value=(min_rh, max_rh)
+    )
+
+    # Pollutant filter
+    pollutant_options = ["CO(GT)", "NOx(GT)", "NO2(GT)", "C6H6(GT)", "NMHC(GT)"]
+
+    selected_pollutant = st.sidebar.selectbox(
+        "Select pollutant for distribution chart",
+        pollutant_options
+    )
+
+    # Apply filters
+    filtered_df = df.copy()
+
+    if len(selected_date_range) == 2:
+        start_date, end_date = selected_date_range
+        filtered_df = filtered_df[
+            (filtered_df["Date"].dt.date >= start_date) &
+            (filtered_df["Date"].dt.date <= end_date)
+        ]
+
+    filtered_df = filtered_df[
+        (filtered_df["T"] >= selected_temp_range[0]) &
+        (filtered_df["T"] <= selected_temp_range[1]) &
+        (filtered_df["RH"] >= selected_rh_range[0]) &
+        (filtered_df["RH"] <= selected_rh_range[1])
+    ]
+
+    st.sidebar.write(f"Filtered records: {len(filtered_df)}")
+
+    if filtered_df.empty:
+        st.warning("No data available for the selected filters. Please adjust the sidebar filters.")
+        return
+    
+    metrics = calculate_air_quality_metrics(df)
+
+    metrics = calculate_air_quality_metrics(filtered_df)
+
+    st.dataframe(df.head(10), use_container_width=True)
+
+    st.dataframe(filtered_df.head(10), use_container_width=True)
+
+    co_plot = plot_co_over_time(df)
+    temp_humidity_plot = plot_temperature_vs_humidity(df)
+    co_dist_plot = plot_pollutant_distribution(df, 'CO(GT)')
+    nox_plot = plot_nox_vs_sensor(df)
+    corr_plot = plot_correlation_heatmap(df)
+
+    co_plot = plot_co_over_time(filtered_df)
+    temp_humidity_plot = plot_temperature_vs_humidity(filtered_df)
+    co_dist_plot = plot_pollutant_distribution(filtered_df, selected_pollutant)
+    nox_plot = plot_nox_vs_sensor(filtered_df)
+    corr_plot = plot_correlation_heatmap(filtered_df)
+
+    st.subheader("CO Distribution")
+
+    st.subheader(f"{selected_pollutant} Distribution")
+    
     # Key Metrics - KPI Boxes
     st.markdown('<h2 class="section-header">Key Metrics</h2>', unsafe_allow_html=True)
     
